@@ -2,3 +2,5 @@ node_modules/
 __pycache__/
 # Never commit Zigbee2MQTT's data: it holds the Zigbee network key.
 zigbee2mqtt-data/
+.venv/
+.claude/

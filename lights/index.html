@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#14120f">
+<title>Office lights</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23ffc37a'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #14120f;
+    --panel: #211e1a;
+    --line: #48423a;
+    --text: #f5f0e8;
+    --muted: #b9b0a3;
+    --lamp: 255 195 122;
+    --level: 0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+    background: var(--bg);
+    color: var(--text);
+    font: 18px/1.4 system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  main { width: 100%; max-width: 460px; display: grid; gap: 28px; }
+  h1 { margin: 0; font-size: 22px; font-weight: 600; }
+  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+  :focus-visible { outline: 3px solid var(--text); outline-offset: 4px; }
+
+  #message {
+    margin: 0;
+    padding: 14px 18px;
+    border-radius: 14px;
+    background: #56231c;
+    color: #ffe7e1;
+  }
+  [hidden] { display: none !important; }
+
+  #power {
+    justify-self: center;
+    width: min(56vw, 240px);
+    aspect-ratio: 1;
+    border: 2px solid var(--line);
+    border-radius: 50%;
+    background: var(--panel);
+    font-size: 40px;
+    font-weight: 700;
+    transition: background-color .25s, box-shadow .25s, color .25s;
+  }
+  #power[aria-pressed="true"] {
+    border-color: transparent;
+    background: rgb(var(--lamp));
+    color: #1b1610;
+    box-shadow: 0 0 calc(20px + 70px * var(--level)) rgb(var(--lamp) / calc(.2 + .4 * var(--level)));
+  }
+
+  #controls { display: grid; gap: 28px; }
+  .label { display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: 600; }
+  .label span { color: var(--muted); font-weight: 400; }
+  .label output { font-variant-numeric: tabular-nums; }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 64px;
+    margin: 0;
+    border-radius: 20px;
+    background: var(--track);
+    cursor: pointer;
+    touch-action: none;
+  }
+  #brightness { --track: linear-gradient(to right, #2e2a25, rgb(var(--lamp))); }
+  #warmth { --track: linear-gradient(to right, #cfe0ff, #fff1de 45%, #ffab57); }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 40px;
+    height: 64px;
+    border: 4px solid var(--bg);
+    border-radius: 20px;
+    background: #fff;
+  }
+  input[type="range"]::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 40px;
+    height: 64px;
+    border: 4px solid var(--bg);
+    border-radius: 20px;
+    background: #fff;
+  }
+
+  #schedule {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 18px;
+    border-radius: 20px;
+    background: var(--panel);
+  }
+  #mode { font-size: 24px; font-weight: 700; line-height: 1.2; }
+  #mode.paused { color: #ffc98a; }
+  #hint { color: var(--muted); font-size: 16px; }
+  #auto {
+    flex: none;
+    min-width: 104px;
+    min-height: 60px;
+    border: 2px solid var(--line);
+    border-radius: 16px;
+    background: transparent;
+    font-size: 20px;
+    font-weight: 600;
+  }
+  #auto.paused { border-color: transparent; background: var(--text); color: var(--bg); }
+
+  button:disabled, input:disabled { cursor: default; opacity: .35; }
+
+  @media (orientation: landscape) and (min-width: 640px) {
+    main { max-width: 1000px; grid-template-columns: 1fr 1.3fr; align-items: center; column-gap: 6vw; }
+    h1, #message { grid-column: 1 / -1; }
+    #power { width: min(32vw, 55vh, 320px); }
+  }
+  @media (orientation: landscape) and (max-height: 480px) {
+    main, #controls { gap: 14px; }
+    h1 { display: none; }
+    input[type="range"], input[type="range"]::-webkit-slider-thumb { height: 52px; }
+    input[type="range"]::-moz-range-thumb { height: 52px; }
+    #schedule { padding: 10px 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) { #power { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Office lights</h1>
+  <p id="message" role="status" hidden></p>
+  <button id="power" type="button" aria-label="Lights" aria-pressed="false" disabled>Off</button>
+  <div id="controls">
+    <div>
+      <div class="label"><label for="brightness">Brightness</label><output id="percent" for="brightness"></output></div>
+      <input id="brightness" type="range" min="1" max="100" disabled>
+    </div>
+    <div>
+      <div class="label"><label for="warmth">Warmth</label></div>
+      <input id="warmth" type="range" min="153" max="454" disabled>
+      <div class="label" style="margin: 8px 0 0"><span>Cool</span><span>Warm</span></div>
+    </div>
+    <div id="schedule">
+      <div role="status">
+        <div id="mode">Auto</div>
+        <div id="hint"></div>
+      </div>
+      <button id="auto" type="button" disabled>Auto</button>
+    </div>
+  </div>
+</main>
+<script>
+"use strict";
+const POLL_MS = 1000;
+const TIMEOUT_MS = 4000;
+const SEND_MS = 250;
+const SETTLE_MS = 1500;  // after a slider's last change, reports of its earlier positions may still arrive
+const SWITCH_MS = 4000;  // how long the lights get to follow the button before it shows their real state
+
+const $ = (id) => document.getElementById(id);
+const message = $("message"), power = $("power"), auto = $("auto");
+const sliders = [
+  { input: $("brightness"), key: "brightness", held: false, movedAt: -Infinity },
+  { input: $("warmth"), key: "color_temp", held: false, movedAt: -Infinity },
+];
+
+let state = null;    // the server's last answer
+let reachable = true;
+let wanted = null;   // { on, until } between pressing the button and the lights following
+let pending = null;  // slider values not sent yet
+let pumping = false;
+let commands = 0;    // a poll that overlaps a command may carry the state from before it
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function request(path, body) {
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
+  try {
+    const response = await fetch(path, {
+      signal: abort.signal,
+      cache: "no-store",
+      ...(body && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+    });
+    return { ok: response.ok, body: await response.json() };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// One command at a time, so an earlier slider value can't arrive after the lights were switched off.
+let line = Promise.resolve();
+function command(path, body) {
+  line = line.then(async () => {
+    commands++;
+    try {
+      const answer = await request(path, body);
+      reachable = true;
+      if (answer.ok) state = answer.body;
+    } catch {
+      reachable = false;
+    }
+    commands++;
+    render();
+  });
+  return line;
+}
+
+async function poll() {
+  const before = commands;
+  try {
+    const answer = await request("/api/state");
+    if (!answer.ok) throw new Error(answer.body.error);
+    reachable = true;
+    if (commands === before) state = answer.body;
+  } catch {
+    if (commands === before) reachable = false;
+  }
+  render();
+}
+
+async function pollForever() {
+  for (;;) {
+    if (!document.hidden) await poll();
+    await sleep(POLL_MS);
+  }
+}
+
+async function pump() {
+  if (pumping) return;
+  pumping = true;
+  while (pending) {
+    const change = pending;
+    pending = null;
+    await command("/api/manual", change);
+    await sleep(SEND_MS);
+  }
+  pumping = false;
+}
+
+function explain(problem) {
+  if (/Mosquitto/.test(problem)) return "The hub can't pass messages to the lights right now. It keeps trying by itself.";
+  if (/offline/.test(problem)) return "The hub's light controller, Zigbee2MQTT, isn't running, so the lights can't be changed from here.";
+  if (/waiting/.test(problem)) return "Looking for the lights. This usually takes a few seconds.";
+  if (/no group/.test(problem)) return "The hub can't find the office lights' group in Zigbee2MQTT. It may have been renamed.";
+  if (/no lights/.test(problem)) return "The office group in Zigbee2MQTT has no lights in it.";
+  return `The lights have a problem: ${problem}`;
+}
+
+function lampColor(warmth) {
+  const share = (warmth - 153) / (454 - 153);
+  const stops = [[207, 224, 255], [255, 241, 222], [255, 171, 87]];
+  const [from, to, f] = share < .45 ? [stops[0], stops[1], share / .45] : [stops[1], stops[2], (share - .45) / .55];
+  return from.map((c, i) => Math.round(c + (to[i] - c) * f)).join(" ");
+}
+
+function render() {
+  const text = !reachable ? "Can't reach the hub. Check that this device is on the home Wi-Fi. Trying again…"
+    : state?.problem ? explain(state.problem) : "";
+  if (message.textContent !== text) message.textContent = text;
+  message.hidden = !text;
+  if (!state) return;
+
+  const usable = reachable && !state.problem;
+  if (wanted && (state.on === wanted.on || performance.now() > wanted.until)) wanted = null;
+  const on = wanted ? wanted.on : state.on;
+  power.disabled = !usable;
+  power.textContent = on ? "On" : "Off";
+  power.setAttribute("aria-pressed", on);
+
+  const adjustable = usable && on && state.on;
+  auto.disabled = !adjustable;
+  for (const slider of sliders) {
+    slider.input.disabled = !adjustable;
+    if (!adjustable) slider.held = false;
+    if (!slider.held && !pumping && performance.now() - slider.movedAt > SETTLE_MS) slider.input.value = state[slider.key];
+  }
+  if (!adjustable) pending = null;
+
+  const paused = state.paused && on;
+  $("mode").textContent = paused ? "Paused" : "Auto";
+  $("mode").classList.toggle("paused", paused);
+  auto.classList.toggle("paused", paused);
+  $("hint").textContent = paused ? "Keeping your setting until the lights go off" : on ? "Following the schedule" : "The schedule starts when the lights come on";
+  renderSliders();
+}
+
+function renderSliders() {
+  const [brightness, warmth] = sliders.map((slider) => Number(slider.input.value));
+  $("percent").textContent = `${brightness}%`;
+  sliders[0].input.setAttribute("aria-valuetext", `${brightness}%`);
+  sliders[1].input.setAttribute("aria-valuetext", `${Math.round((warmth - 153) / 3.01)}% warm`);
+  document.documentElement.style.setProperty("--lamp", lampColor(warmth));
+  document.documentElement.style.setProperty("--level", brightness / 100);
+}
+
+for (const slider of sliders) {
+  slider.input.addEventListener("pointerdown", () => { slider.held = !slider.input.disabled; });
+  slider.input.addEventListener("input", () => {
+    slider.movedAt = performance.now();
+    pending = { ...pending, [slider.key]: Number(slider.input.value) };
+    renderSliders();
+    pump();
+  });
+}
+for (const type of ["pointerup", "pointercancel"]) {
+  window.addEventListener(type, () => {
+    for (const slider of sliders) {
+      if (slider.held) slider.movedAt = performance.now();
+      slider.held = false;
+    }
+  }, true);
+}
+
+power.addEventListener("click", () => {
+  const on = power.getAttribute("aria-pressed") !== "true";
+  pending = null;
+  wanted = { on, until: performance.now() + SWITCH_MS };
+  render();
+  command("/api/power", { on });
+});
+
+auto.addEventListener("click", () => {
+  pending = null;
+  for (const slider of sliders) slider.movedAt = -Infinity;
+  command("/api/auto", {});
+});
+
+document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
+pollForever();
+</script>
+</body>
+</html>

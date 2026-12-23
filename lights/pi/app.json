@@ -1,7 +1,7 @@
 {
   "id": "lights",
   "title": "Ceiling lights",
-  "description": "Adjusts the ceiling lights' brightness and warmth through the day, while they are on.",
+  "description": "Adjusts the ceiling lights' brightness and warmth through the day, while they are on, and serves a page to control them by hand.",
   "repo": "https://github.com/jakeUpBrown/hub-lights",
   "kind": "service",
   "build": "/usr/bin/python3 -c \"from paho.mqtt.enums import CallbackAPIVersion\"",

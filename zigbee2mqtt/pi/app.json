@@ -1,0 +1,13 @@
+{
+  "id": "zigbee2mqtt",
+  "title": "Zigbee2MQTT",
+  "description": "Talks to the Zigbee lights through the USB dongle, and serves the page for pairing and grouping them.",
+  "repo": "https://github.com/jakeUpBrown/hub-lights",
+  "kind": "service",
+  "build": "node -e \"const [a,b]=process.versions.node.split('.').map(Number); if (a<22||(a===22&&b<2)) {console.error('Zigbee2MQTT needs Node 22.2 or newer; this is '+process.version); process.exit(1)}\" && npm ci --omit=dev",
+  "port": 8080,
+  "health": "/",
+  "bus": { "publish": ["zigbee2mqtt/#"], "subscribe": ["zigbee2mqtt/#"] },
+  "units": ["zigbee2mqtt.service"],
+  "backup": { "exclude": ["log"] }
+}

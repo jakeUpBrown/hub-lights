@@ -1,0 +1,7 @@
+{
+  "name": "hub-zigbee2mqtt",
+  "private": true,
+  "dependencies": {
+    "zigbee2mqtt": "2.14.4"
+  }
+}

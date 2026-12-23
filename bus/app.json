@@ -1,0 +1,11 @@
+{
+  "id": "bus",
+  "title": "Bus · Mosquitto",
+  "description": "MQTT for the home apps. Debian's mosquitto package; plain MQTT on 1883 stays on the Pi.",
+  "repo": "https://github.com/jakeUpBrown/familyhub-platform",
+  "kind": "service",
+  "port": 9001,
+  "health": null,
+  "data": "/var/lib/mosquitto",
+  "units": ["mosquitto.service"]
+}

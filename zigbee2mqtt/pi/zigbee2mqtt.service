@@ -1,0 +1,36 @@
+# Written by hand, not by hubctl deploy: the generated unit has PrivateDevices=yes, which hides the USB dongle.
+[Unit]
+Description=Zigbee2MQTT
+Documentation=https://github.com/jakeUpBrown/hub-lights
+Wants=network-online.target mosquitto.service
+After=network-online.target mosquitto.service
+
+[Service]
+User=app-zigbee2mqtt
+Group=app-zigbee2mqtt
+SupplementaryGroups=dialout
+WorkingDirectory=/opt/familyhub/zigbee2mqtt
+Environment=NODE_ENV=production
+Environment=ZIGBEE2MQTT_DATA=/var/lib/zigbee2mqtt
+ExecStart=/usr/bin/env node node_modules/zigbee2mqtt/index.js
+Restart=always
+RestartSec=10
+TimeoutStopSec=30
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+# USB serial adapters only, no other devices.
+DevicePolicy=closed
+DeviceAllow=char-ttyUSB rw
+DeviceAllow=char-ttyACM rw
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+ReadWritePaths=/var/lib/zigbee2mqtt
+
+[Install]
+WantedBy=multi-user.target

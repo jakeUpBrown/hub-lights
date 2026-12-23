@@ -1,0 +1,34 @@
+# hub-lights
+
+Smart ceiling lights on the Family Hub Raspberry Pi 5 (`brown-family-hub`). Plain systemd, no Docker, as the rest of the hub.
+
+```
+lights/          `lights`: lights.py, the time-of-day schedule. /healthz on 5220, this Pi only
+   | MQTT, zigbee2mqtt/ceiling/set
+bus/             `bus`: Mosquitto, from Debian's package
+   |
+zigbee2mqtt/     `zigbee2mqtt`: talks to the lights through the USB dongle. Its page is on 8080
+```
+
+`lights/` and `zigbee2mqtt/` are separate hub apps, each with its own `pi/app.json`. `/healthz` answers 200 only when the bus and Zigbee2MQTT are both up, so the status site turns red when any link breaks. It can't tell that a wall switch has cut the lights' power.
+
+## Deploy
+
+From the PC, after pushing:
+
+```sh
+ssh -t pi-hub "git -C ~/hub-lights pull && hubctl deploy ~/hub-lights/lights"
+ssh -t pi-hub "git -C ~/hub-lights pull && hubctl deploy ~/hub-lights/zigbee2mqtt"   # only when it changed
+```
+
+To change the times, brightness or warmth, edit `SCHEDULE` in `lights/lights.py` and deploy `lights`.
+
+To update Zigbee2MQTT, run `npm install zigbee2mqtt@<version>` in `zigbee2mqtt/`, commit both files and deploy it.
+
+## Good to know
+
+- `bus` is registered by hand from `bus/app.json`: `hubctl deploy` refuses units that a Debian package installs. If the platform repo takes the bus over, delete `bus/` here.
+- `zigbee2mqtt.service` is written by hand because the unit `hubctl` generates hides USB devices.
+- `lights` publishes to `zigbee2mqtt/ceiling/set`, outside its own topic tree, which the platform's manifest rules don't allow it to declare. Nothing enforces topics today. When Mosquitto gets a login per app, `lights` needs write access to that topic.
+- `/var/lib/zigbee2mqtt` holds the Zigbee network key and the paired lights. Never commit it.
+- Anyone on the home network can open port 8080 and control the lights. Don't forward it on the router.

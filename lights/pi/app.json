@@ -9,6 +9,9 @@
   "port": 5220,
   "health": "/healthz",
   "host": null,
+  "links": [
+    { "title": "Light controls", "url": "http://brown-family-hub.local:5220/" }
+  ],
   "data": null,
   "bus": { "subscribe": ["zigbee2mqtt/#"] },
   "units": ["lights.service"]

@@ -7,6 +7,9 @@
   "build": "npm ci --omit=dev && node_modules/node-linux-arm64/bin/node --version",
   "port": 8080,
   "health": "/",
+  "links": [
+    { "title": "Pair and group lights", "url": "http://brown-family-hub.local:8080/" }
+  ],
   "bus": {
     "publish": [
       "zigbee2mqtt/#"

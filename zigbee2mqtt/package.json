@@ -3,5 +3,8 @@
   "private": true,
   "dependencies": {
     "zigbee2mqtt": "2.14.4"
+  },
+  "optionalDependencies": {
+    "node-linux-arm64": "22.24.0"
   }
 }

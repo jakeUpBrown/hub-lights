@@ -12,7 +12,8 @@ SupplementaryGroups=dialout
 WorkingDirectory=/opt/familyhub/zigbee2mqtt
 Environment=NODE_ENV=production
 Environment=ZIGBEE2MQTT_DATA=/var/lib/zigbee2mqtt
-ExecStart=/usr/bin/env node node_modules/zigbee2mqtt/index.js
+# Its own Node 22: this Zigbee2MQTT needs 22.2 or newer, and the hub's other apps stay on the system's Node 20.
+ExecStart=/opt/familyhub/zigbee2mqtt/node_modules/node-linux-arm64/bin/node node_modules/zigbee2mqtt/index.js
 Restart=always
 RestartSec=10
 TimeoutStopSec=30

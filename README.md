@@ -28,6 +28,7 @@ To update Zigbee2MQTT, run `npm install zigbee2mqtt@<version>` in `zigbee2mqtt/`
 ## Good to know
 
 - `bus` is registered by hand from `bus/app.json`: `hubctl deploy` refuses units that a Debian package installs. If the platform repo takes the bus over, delete `bus/` here.
+- `zigbee2mqtt` carries its own Node 22 (`node-linux-arm64` in its `package.json`), because the hub's Node 20 is too old for it. To update it, change that version and run `npm install`. It builds only on a 64-bit ARM Linux machine, such as the Pi.
 - `zigbee2mqtt.service` is written by hand because the unit `hubctl` generates hides USB devices.
 - `lights` publishes to `zigbee2mqtt/ceiling/set`, outside its own topic tree, which the platform's manifest rules don't allow it to declare. Nothing enforces topics today. When Mosquitto gets a login per app, `lights` needs write access to that topic.
 - `/var/lib/zigbee2mqtt` holds the Zigbee network key and the paired lights. Never commit it.

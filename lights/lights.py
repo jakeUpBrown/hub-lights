@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import paho.mqtt.client as mqtt
 
-GROUP = os.environ.get("LIGHT_GROUP", "ceiling")  # group name in Zigbee2MQTT
+GROUP = os.environ.get("LIGHT_GROUP", "Jake Office")  # group name in Zigbee2MQTT, spelled exactly
 HOST = os.environ.get("MQTT_HOST", "localhost")
 HEALTH_PORT = int(os.environ.get("HEALTH_PORT", "5220"))
 UPDATE_SECONDS = 60

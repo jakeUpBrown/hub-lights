@@ -10,7 +10,7 @@ bus/             `bus`: Mosquitto, from Debian's package
 zigbee2mqtt/     `zigbee2mqtt`: talks to the lights through the USB dongle. Its page is on 8080
 ```
 
-`lights/` and `zigbee2mqtt/` are separate hub apps, each with its own `pi/app.json`. `/healthz` answers 200 only when the bus and Zigbee2MQTT are both up, so the status site turns red when any link breaks. It can't tell that a wall switch has cut the lights' power.
+`lights/` and `zigbee2mqtt/` are separate hub apps, each with its own `pi/app.json`. `/healthz` answers 200 only when the bus and Zigbee2MQTT are both up and Zigbee2MQTT has a group named `ceiling` with lights in it, so the status site turns red when any link breaks. `curl -s localhost:5220/healthz` on the hub says what is wrong. It can't tell that a wall switch has cut the lights' power.
 
 ## Deploy
 

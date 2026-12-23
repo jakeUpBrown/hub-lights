@@ -1,7 +1,8 @@
 {
   "id": "bus",
   "title": "Bus · Mosquitto",
-  "description": "MQTT for the home apps. Debian's mosquitto package; plain MQTT on 1883 stays on the Pi.",
+  "summary": "Carries messages between the home apps",
+  "description": "An MQTT broker, Mosquitto, from Debian's own package. The Ceiling lights app and Zigbee2MQTT talk to each other through it. Plain MQTT on 1883 stays on the Pi.",
   "repo": "https://github.com/jakeUpBrown/familyhub-platform",
   "kind": "service",
   "port": 9001,

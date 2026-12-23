@@ -1,7 +1,8 @@
 {
   "id": "lights",
   "title": "Ceiling lights",
-  "description": "Adjusts the ceiling lights' brightness and warmth through the day, while they are on, and serves a page to control them by hand.",
+  "summary": "Sets the ceiling lights to suit the time of day",
+  "description": "While the lights are on, adjusts their brightness and warmth on a daily schedule. Its page switches them on and off and sets them by hand: moving a slider pauses the schedule until you tap Auto or all the lights go off. It turns red here if the bus, Zigbee2MQTT or the group of lights is missing, but it can't tell when a wall switch has cut the power.",
   "repo": "https://github.com/jakeUpBrown/hub-lights",
   "kind": "service",
   "build": "/usr/bin/python3 -c \"from paho.mqtt.enums import CallbackAPIVersion\"",

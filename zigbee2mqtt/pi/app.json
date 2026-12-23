@@ -1,7 +1,8 @@
 {
   "id": "zigbee2mqtt",
   "title": "Zigbee2MQTT",
-  "description": "Talks to the Zigbee lights through the USB dongle, and serves the page for pairing and grouping them.",
+  "summary": "Connects the Zigbee lights to the Pi",
+  "description": "Talks to the lights through the USB dongle and passes messages between them and the bus, where the Ceiling lights app controls them. Its page is for pairing new lights and grouping them. Its data folder holds the Zigbee network's key and the paired lights.",
   "repo": "https://github.com/jakeUpBrown/hub-lights",
   "kind": "service",
   "build": "npm ci --omit=dev && node_modules/node-linux-arm64/bin/node --version",
